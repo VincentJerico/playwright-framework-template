@@ -96,26 +96,66 @@ jobs:
       - run: npm ci
       - run: npx playwright test --project=api
 
+  test-secrets:
+    # Which login secrets this run can hand to the tests. playwright-ci fails on a listed secret that
+    # isn't there, so list only the ones that are. Fork PRs and repos without them get none: the demo
+    # then uses its public login, and any other target stops in src/config/env.ts with a clear error.
+    name: Test secrets
+    runs-on: ubuntu-latest
+    outputs:
+      secret-env: ${{ steps.check.outputs.lines }}
+    steps:
+      - id: check
+        env:
+          SAUCE_USERNAME: ${{ secrets.SAUCE_USERNAME }}
+          SAUCE_PASSWORD: ${{ secrets.SAUCE_PASSWORD }}
+        run: |
+          names=()
+          for name in SAUCE_USERNAME SAUCE_PASSWORD; do
+            if [ -n "${!name}" ]; then names+=("$name"); fi
+          done
+          { echo 'lines<<EOF'; printf '%s\n' "${names[@]}"; echo 'EOF'; } >> "$GITHUB_OUTPUT"
+          echo "Secrets passed to the tests: ${names[*]:-none, so the demo public login applies}"
+
+  # Smoke and E2E use the shared pipeline, VincentJerico/playwright-ci: browsers cached per
+  # Playwright version, shards sized from the test count, one merged report per call.
+  # TEST_ENV and BASE_URL come from repository variables (Settings > Variables); unset, the defaults
+  # in src/config/env.ts apply.
   smoke:
     name: Smoke
-    needs: lint
-    uses: ./.github/workflows/playwright.yml
-    with:
-      projects: '["chromium"]'
-      shards: 1
-      grep: '@smoke'
-      report-name: smoke-report
+    needs: [lint, test-secrets]
+    uses: VincentJerico/playwright-ci/.github/workflows/playwright.yml@v1
     secrets: inherit
+    with:
+      id: smoke
+      node-version-file: .node-version
+      browsers: chromium
+      shards: '1'
+      args: --project=chromium --grep @smoke
+      env: |
+        TEST_ENV=${{ vars.TEST_ENV }}
+        BASE_URL=${{ vars.BASE_URL }}
+      secret-env: ${{ needs.test-secrets.outputs.secret-env }}
 
   e2e:
     name: E2E
-    needs: smoke
-    uses: ./.github/workflows/playwright.yml
-    with:
-      projects: '["chromium", "firefox", "webkit", "mobile-chrome"]'
-      shards: 2
-      grep: ${{ inputs.grep }}
+    needs: [smoke, test-secrets]
+    uses: VincentJerico/playwright-ci/.github/workflows/playwright.yml@v1
     secrets: inherit
+    with:
+      id: e2e
+      # The Playwright image: Firefox and WebKit need system libraries the runner lacks, and apt on
+      # the runner has failed a shard before. Smoke is Chromium-only, so it stays native and cached.
+      mode: container
+      node-version-file: .node-version
+      browsers: chromium firefox webkit
+      args: >-
+        --project=chromium --project=firefox --project=webkit --project=mobile-chrome
+        ${{ inputs.grep && format('--grep="{0}"', inputs.grep) || '' }}
+      env: |
+        TEST_ENV=${{ vars.TEST_ENV }}
+        BASE_URL=${{ vars.BASE_URL }}
+      secret-env: ${{ needs.test-secrets.outputs.secret-env }}
 
   e2e-result:
     # One stable check name for branch protection, whatever the browser and shard matrix becomes.
@@ -149,7 +189,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: ${{ needs.e2e.outputs.report-name }}
+          name: e2e-report-${{ github.run_attempt }}
           path: report
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
