@@ -115,6 +115,7 @@ jobs:
     uses: VincentJerico/playwright-ci/.github/workflows/playwright.yml@v1
     with:
       id: e2e
+      mode: container
       node-version-file: .node-version
       browsers: chromium firefox webkit
       args: >-
