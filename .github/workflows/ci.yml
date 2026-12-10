@@ -96,26 +96,30 @@ jobs:
       - run: npm ci
       - run: npx playwright test --project=api
 
+  # Smoke and E2E use the shared pipeline, VincentJerico/playwright-ci: browsers cached per
+  # Playwright version, shards sized from the test count, one merged report per call.
   smoke:
     name: Smoke
     needs: lint
-    uses: ./.github/workflows/playwright.yml
+    uses: VincentJerico/playwright-ci/.github/workflows/playwright.yml@v1
     with:
-      projects: '["chromium"]'
-      shards: 1
-      grep: '@smoke'
-      report-name: smoke-report
-    secrets: inherit
+      id: smoke
+      node-version-file: .node-version
+      browsers: chromium
+      shards: '1'
+      args: --project=chromium --grep @smoke
 
   e2e:
     name: E2E
     needs: smoke
-    uses: ./.github/workflows/playwright.yml
+    uses: VincentJerico/playwright-ci/.github/workflows/playwright.yml@v1
     with:
-      projects: '["chromium", "firefox", "webkit", "mobile-chrome"]'
-      shards: 2
-      grep: ${{ inputs.grep }}
-    secrets: inherit
+      id: e2e
+      node-version-file: .node-version
+      browsers: chromium firefox webkit
+      args: >-
+        --project=chromium --project=firefox --project=webkit --project=mobile-chrome
+        ${{ inputs.grep && format('--grep="{0}"', inputs.grep) || '' }}
 
   e2e-result:
     # One stable check name for branch protection, whatever the browser and shard matrix becomes.
@@ -149,7 +153,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: ${{ needs.e2e.outputs.report-name }}
+          name: e2e-report-${{ github.run_attempt }}
           path: report
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
