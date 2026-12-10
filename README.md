@@ -153,10 +153,12 @@ up even when this repo hasn't changed:
 2. **Self-test.** Each guard must catch its planted defect. **Template setup** checks that a fresh
    copy can be set up and still builds.
 3. **API.** HTTP checks without a browser.
-4. **Smoke.** The `@smoke` tests on Chromium, so a broken build fails in about a minute.
-5. **E2E.** The full suite on Chromium, Firefox, WebKit and mobile Chrome, each split across 2
-   shards. Every shard's results are merged into **one HTML report** (artifact `playwright-report`),
-   and a results table per browser is written to the run's summary page.
+4. **Smoke.** The `@smoke` tests on Chromium in one job, so a broken build fails in under a minute.
+5. **E2E.** The full suite on Chromium, Firefox, WebKit and mobile Chrome, split into shards sized
+   from the test count. Every shard's results are merged into **one HTML report** (artifact
+   `e2e-report-<attempt>`), and a pass/fail/flaky table goes to the run's summary page. Smoke and E2E
+   run on the shared pipeline [VincentJerico/playwright-ci](https://github.com/VincentJerico/playwright-ci);
+   E2E uses its container mode (the official Playwright image), so no shard depends on apt.
 6. **E2E result.** A single pass/fail check for branch protection, whatever the browser and shard
    matrix becomes.
 7. **Publish report** (`main` and nightly only). The merged report goes to GitHub Pages:
