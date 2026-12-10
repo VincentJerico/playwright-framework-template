@@ -115,7 +115,7 @@ jobs:
             if [ -n "${!name}" ]; then names+=("$name"); fi
           done
           { echo 'lines<<EOF'; printf '%s\n' "${names[@]}"; echo 'EOF'; } >> "$GITHUB_OUTPUT"
-          echo "Secrets passed to the tests: ${names[*]:-none (the demo's public login applies)}"
+          echo "Secrets passed to the tests: ${names[*]:-none, so the demo public login applies}"
 
   # Smoke and E2E use the shared pipeline, VincentJerico/playwright-ci: browsers cached per
   # Playwright version, shards sized from the test count, one merged report per call.
