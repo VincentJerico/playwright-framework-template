@@ -83,7 +83,8 @@ console.log(`Set up "${name}":
 Next:
   1. Set SAUCE_USERNAME and SAUCE_PASSWORD in .env, and as repository secrets for CI.
      Your app isn't the demo, so the run stops until they're set. (Rename them in src/config/env.ts
-     and .github/workflows/playwright.yml if you like.)
+     and the test-secrets job of .github/workflows/ci.yml if you like.) For CI against staging or
+     prod, set the TEST_ENV or BASE_URL repository variable.
   2. Replace the demo page objects in src/pages/ and the specs in tests/ with your app's.
      Keep src/support/, the fixtures pattern and selftest/.
   3. Update src/config/users.ts and src/data/products.ts, or delete them.

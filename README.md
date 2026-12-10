@@ -164,6 +164,11 @@ up even when this repo hasn't changed:
 7. **Publish report** (`main` and nightly only). The merged report goes to GitHub Pages:
    https://vincentjerico.github.io/playwright-framework-template/
 
+Logins reach the tests through playwright-ci's `secret-env`: set `SAUCE_USERNAME` and
+`SAUCE_PASSWORD` as repository secrets and CI passes them on. Without them (and on pull requests from
+forks, which never get secrets) the demo's public login applies, and any other target fails early with
+a clear message. Point CI at another environment with the `TEST_ENV` or `BASE_URL` repository variable.
+
 CI retries a failed test twice so the report captures a trace, but `failOnFlakyTests` still fails the
 run when a retry passes, so flakiness gets fixed instead of hidden. A new push to a pull request
 cancels its older run. Run it by hand from the Actions tab, optionally with a `grep` such as `@smoke`.
