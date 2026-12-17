@@ -27,6 +27,7 @@ export class CheckoutOverviewPage extends BasePage {
   async expectLoaded() {
     await expect(this.page).toHaveURL(/checkout-step-two\.html/);
     await expect(this.title).toHaveText('Checkout: Overview');
+    await this.waitForFonts();
   }
 
   /** The three summary amounts in cents, read from the page. */

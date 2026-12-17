@@ -29,6 +29,7 @@ export class InventoryPage extends BasePage {
   async expectLoaded() {
     await expect(this.page).toHaveURL(/inventory\.html/);
     await expect(this.title).toHaveText('Products');
+    await this.waitForFonts();
   }
 
   /** The card for one product, found by its visible name. */

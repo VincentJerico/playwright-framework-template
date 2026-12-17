@@ -27,6 +27,7 @@ export class CartPage extends BasePage {
   async expectLoaded() {
     await expect(this.page).toHaveURL(/cart\.html/);
     await expect(this.title).toHaveText('Your Cart');
+    await this.waitForFonts();
   }
 
   @step('Remove {0.name} from the cart')

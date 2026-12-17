@@ -29,6 +29,7 @@ export class CheckoutInfoPage extends BasePage {
   async expectLoaded() {
     await expect(this.page).toHaveURL(/checkout-step-one\.html/);
     await expect(this.title).toHaveText('Checkout: Your Information');
+    await this.waitForFonts();
   }
 
   /** Fills only the fields given, so a test can leave one out on purpose. */

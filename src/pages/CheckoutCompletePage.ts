@@ -16,6 +16,7 @@ export class CheckoutCompletePage extends BasePage {
   async expectLoaded() {
     await expect(this.page).toHaveURL(/checkout-complete\.html/);
     await expect(this.confirmation).toHaveText('Thank you for your order!');
+    await this.waitForFonts();
   }
 
   @step()

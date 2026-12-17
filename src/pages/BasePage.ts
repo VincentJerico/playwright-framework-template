@@ -19,4 +19,15 @@ export abstract class BasePage {
   async goto(path = '/') {
     await this.page.goto(path, { waitUntil: 'domcontentloaded' });
   }
+
+  /**
+   * Wait until the page's web fonts have loaded. The demo renders its DOM before its Google Fonts
+   * arrive, and the font swap shifts the layout by a few pixels. A click that lands across that
+   * shift gets its mousedown on a button and its mouseup beside it, so no click event fires: the
+   * button keeps focus and nothing happens (seen in Firefox removing a cart item). Each page's
+   * `expectLoaded()` calls this last, so the page is laid out before a test touches it.
+   */
+  protected async waitForFonts() {
+    await this.page.waitForFunction(() => document.fonts.status === 'loaded');
+  }
 }

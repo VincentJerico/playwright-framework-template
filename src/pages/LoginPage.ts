@@ -19,6 +19,7 @@ export class LoginPage extends BasePage {
 
   async goto() {
     await super.goto('/');
+    await this.waitForFonts();
   }
 
   @step('Log in as {0}')
