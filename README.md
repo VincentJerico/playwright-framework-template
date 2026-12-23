@@ -10,7 +10,7 @@
 ![Playwright](https://img.shields.io/badge/Playwright-2EAD33?logo=playwright&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
 
-<sub>QA portfolio: [01 journey](https://github.com/VincentJerico/qa-engineering-journey) · **02 framework** · [03 api](https://github.com/VincentJerico/api-testing-framework) · [04 taskflow](https://github.com/VincentJerico/taskflow-under-test) · [05 accessibility](https://github.com/VincentJerico/accessibility-testing) · [06 security](https://github.com/VincentJerico/security-testing) · [07 performance](https://github.com/VincentJerico/performance-testing) · [profile](https://github.com/VincentJerico)</sub>
+<sub>QA portfolio: [01 journey](https://github.com/VincentJerico/qa-engineering-journey) · **02 framework** · [03 api](https://github.com/VincentJerico/api-testing-framework) · [04 taskflow](https://github.com/VincentJerico/taskflow-under-test) · [05 accessibility](https://github.com/VincentJerico/accessibility-testing) · [06 security](https://github.com/VincentJerico/security-testing) · [07 performance](https://github.com/VincentJerico/performance-testing) · [playwright-ci](https://github.com/VincentJerico/playwright-ci) · [live site](https://vincentjerico.vercel.app) · [profile](https://github.com/VincentJerico)</sub>
 
 A reusable Playwright and TypeScript test framework. It's the structure I'd start a real UI
 automation suite from: page objects and components, typed fixtures, state seeding, user personas,
@@ -160,7 +160,8 @@ up even when this repo hasn't changed:
 2. **Self-test.** Each guard must catch its planted defect. **Template setup** checks that a fresh
    copy can be set up and still builds.
 3. **API.** HTTP checks without a browser.
-4. **Smoke.** The `@smoke` tests on Chromium in one job, so a broken build fails in under a minute.
+4. **Smoke.** The `@smoke` tests on Chromium in one job, so a broken build fails early. It took 45 to
+   50 s in the runs measured in [#21](https://github.com/VincentJerico/playwright-framework-template/pull/21).
 5. **E2E.** The full suite on Chromium, Firefox, WebKit and mobile Chrome, split into shards sized
    from the test count. Every shard's results are merged into **one HTML report** (artifact
    `e2e-report-<attempt>`), and a pass/fail/flaky table goes to the run's summary page. Smoke and E2E
@@ -182,22 +183,14 @@ cancels its older run. Run it by hand from the Actions tab, optionally with a `g
 
 ### Use the pipeline from another repo
 
-The E2E stage is a reusable workflow,
-[`.github/workflows/playwright.yml`](.github/workflows/playwright.yml). Any repo with a Playwright
-config can call it:
+The Smoke and E2E stages run on [playwright-ci](https://github.com/VincentJerico/playwright-ci), a
+reusable workflow in its own repo. Any repo with a Playwright config can call it:
 
 ```yaml
 jobs:
   e2e:
-    uses: VincentJerico/playwright-framework-template/.github/workflows/playwright.yml@main
-    with:
-      projects: '["chromium"]' # JSON array of your Playwright project names
-      shards: 2
-      grep: '' # e.g. '@smoke'
-      working-directory: . # where package.json and playwright.config.ts live
-    secrets: inherit
+    uses: VincentJerico/playwright-ci/.github/workflows/playwright.yml@v1
 ```
 
-It installs dependencies and browsers, runs each project across the shards, merges the results into
-one `playwright-report` artifact, and writes the summary. If your config has a `webServer`, Playwright
-starts your app in each job.
+It caches the browsers, picks the shard count from the number of tests, merges the results into one
+HTML report and ends in a single pass/fail check. Its README lists every input.
